@@ -99,6 +99,7 @@ export default function ShoppingListScreen() {
       .filter((i) => aisleOf(i) === aisle)
       .sort((a, b) => Number(a.checked) - Number(b.checked) || a.name.localeCompare(b.name));
   const tickedCount = toGet.filter((i) => i.checked).length;
+  const allTicked = toGet.length > 0 && tickedCount === toGet.length;
 
   // Each line's ingredient (for its price pick and density): by id for generated lines, by name for hand-added ones.
   const ingredientOf = useMemo(() => {
@@ -160,9 +161,15 @@ export default function ShoppingListScreen() {
                 <Text variant="heading" style={{ color: c.onInk }} accessibilityLiveRegion="polite">
                   {tickedCount === toGet.length ? 'All ticked off!' : `${tickedCount} of ${toGet.length} ticked off`}
                 </Text>
-                <Text style={{ fontSize: 13, color: c.inkMuted }}>
-                  {toGet.length - tickedCount ? `${toGet.length - tickedCount} to get` : 'Nice work'}
-                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={allTicked ? 'Untick all items' : 'Tick all items'}
+                  hitSlop={8}
+                  onPress={() => dispatch({ type: 'setAllChecked', ids: toGet.map((i) => i.id), checked: !allTicked })}
+                  style={({ pressed }) => [styles.tickAll, { backgroundColor: c.inkSunken, opacity: pressed ? 0.7 : 1 }]}>
+                  <Icon name={allTicked ? 'close' : 'check'} size={16} color={c.onInk} />
+                  <Text style={{ fontSize: 13, fontFamily: Fonts.bodyBold, color: c.onInk }}>{allTicked ? 'Untick all' : 'Tick all'}</Text>
+                </Pressable>
               </RNView>
               <RNView style={[styles.progress, { backgroundColor: c.inkSunken }]}>
                 <RNView
@@ -514,6 +521,7 @@ const styles = StyleSheet.create({
   spread: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
   small: { fontSize: 13, lineHeight: 18 },
   pantryLink: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, paddingHorizontal: 14, minHeight: 48 },
+  tickAll: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
   progress: { height: 8, borderRadius: 4, overflow: 'hidden' },
   progressFill: { height: 8, borderRadius: 4 },
 });

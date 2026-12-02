@@ -65,6 +65,8 @@ export type Action =
   | { type: 'setPlannedServings'; range: DateRange; recipeId: string; servings: number }
   | { type: 'generateList'; range: DateRange }
   | { type: 'toggleItem'; id: string }
+  /** Ticks (or unticks) every listed line at once. */
+  | { type: 'setAllChecked'; ids: string[]; checked: boolean }
   | { type: 'editItem'; id: string; patch: Pick<ListItem, 'name' | 'quantity' | 'unit'> }
   | { type: 'setItemAisle'; id: string; aisle: Aisle }
   | { type: 'addItem'; name: string }
@@ -225,6 +227,13 @@ export function reducer(state: State, action: Action): State {
         list: state.list.filter((i) => i.id !== action.id),
         dismissedKeys:
           item?.key && !state.dismissedKeys.includes(item.key) ? [...state.dismissedKeys, item.key] : state.dismissedKeys,
+      };
+    }
+    case 'setAllChecked': {
+      const ids = new Set(action.ids);
+      return {
+        ...state,
+        list: state.list.map((i) => (ids.has(i.id) && i.checked !== action.checked ? { ...i, checked: action.checked } : i)),
       };
     }
     case 'clearChecked':
