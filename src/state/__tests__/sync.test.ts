@@ -111,6 +111,14 @@ describe('syncing state through database rows', () => {
     step({ type: 'addItem', name: 'Dish soap' });
     expect(state.list.some((i) => i.name === 'Dish soap' && !i.key)).toBe(true);
 
+    step({ type: 'setAllChecked', ids: state.list.map((i) => i.id), checked: true });
+    expect(state.list.every((i) => i.checked)).toBe(true);
+    expect(rows.shopping_items.every((r) => r.checked)).toBe(true);
+    step({ type: 'setAllChecked', ids: state.list.map((i) => i.id), checked: false });
+    expect(state.list.some((i) => i.checked)).toBe(false);
+    expect(rows.shopping_items.some((r) => r.checked)).toBe(false);
+    step({ type: 'toggleItem', id: first.id });
+
     step({ type: 'clearChecked' });
     expect(state.list.some((i) => i.checked)).toBe(false);
 
