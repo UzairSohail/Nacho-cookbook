@@ -200,6 +200,101 @@ Add the stock and simmer.`);
   });
 });
 
+describe('parseRecipeText with text read from a photo', () => {
+  // What the web photo reader made of a recipe app screenshot (Chapli Kabob Taco).
+  const photo = `Chapli Kabob Taco
+
+INGREDIENTS
+
+Ingredients
+» 11b ground beef
+
+» 1 cup finely diced onion
+
+» 1 cup chopped cilantro
+
+*» 1/3 cup chopped tomatoes
+
+» 2 tsp ginger paste
+» 1 tbsp garlic paste
+
+» 1 whole beaten egg
+» 3 tbsp cornstarch
+» thai Chili Pepper
+
+Seasoning Mix
+» 1 tbsp cumin powder
+
++ 1 tbsp coriander powder
+
+» 1 tsp whole fennel seeds
+
+» 1 tsp garam masala powder
+
+* 1 tsp turmeric powder
+
++ 1/4 tsp cardamom powder
+
+» 1/4 tsp clove powder
+
+* 1tsp sugar
+
+» 1 tbsp salt
+
+Sauce Mix
+
+» 1.5 cup cilantro bunch
+» 1 whole juice of lime
+2 tbsp diced shallots
+
+» 3 whole garlic
+
+« thai Chili peppers
+
+* 1 cup yogurt
+
+* 1 tsp cumin
+
+» 1 tsp sugar
+
+* 1/2 tsp salt
+
+DIRECTIONS
+
+1. Marinate the Beef First, marinate the beef by combining diced onions, chopped cilantro, chopped tomatoes, ginger paste, garlic paste, beaten egg, cornstarch, thai chili pepper, and our seasoning mix. Try not to get too much pulp from the tomato. Refrigerate for 3 hours.
+
+2. Cilantro Sauce To make the cilantro sauce, combine cilantro, juice of lime, shallots, garlic, and thai chili peppers in a blender.
+
+Blend until you get a smooth paste. You will need to scrape the sides of the blender a few times.
+
+3. Mix with Yogurt Mix well with yogurt, cilantro paste, yogurt, cumin, sugar, and salt in a bowl. Taste and adjust for salt and
+
+lime.
+
+4. Make Layer of Beef On a tortilla, smash in the ground beef. Be sure to have a thin layer. You do not want this to be thick.
+
+5. Cook Beef On a pan, on medium heat, add some oil and cook it ground beef face down first for about 3-5 mins. Then flip and
+
+cook for another 1 min.
+
+6. Top with Sauce Add the cilantro sauce on top and serve.`;
+
+  it('reads misread bullets, part headings and steps split over lines', () => {
+    const r = parseRecipeText(photo);
+    expect(r.ingredients.map((g) => [g.heading, g.items.length])).toEqual([
+      [undefined, 9],
+      ['Seasoning Mix', 9],
+      ['Sauce Mix', 9],
+    ]);
+    expect(r.ingredients[1].items[1]).toBe('1 tbsp coriander powder');
+    expect(r.ingredients[2].items[4]).toBe('thai Chili peppers');
+    expect(r.instructions).toHaveLength(1);
+    expect(r.instructions[0].steps).toHaveLength(6);
+    expect(r.instructions[0].steps[1]).toMatch(/blender\. Blend until you get a smooth paste\./);
+    expect(r.instructions[0].steps[2]).toMatch(/adjust for salt and lime\.$/);
+  });
+});
+
 describe('parseMinutesText', () => {
   it.each([
     ['15 minutes', 15],

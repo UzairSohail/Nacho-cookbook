@@ -154,7 +154,7 @@ export async function pickPhoto(source: PhotoSource, householdId: string): Promi
     return await addPhoto(asset.uri, householdId);
   } catch (e) {
     console.error('Photos: could not read the picture', e);
-    throw new Error('Couldn’t read that picture. Try a JPEG or PNG photo.');
+    throw new Error('Couldn’t open that picture. Try another one.');
   }
 }
 

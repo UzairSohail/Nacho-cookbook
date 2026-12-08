@@ -78,7 +78,7 @@ export async function readPhotoText(uri: string): Promise<string> {
     canvas = await toCanvas(uri);
   } catch (e) {
     console.error('Photo import: could not open the picture', e);
-    throw new PhotoTextError('Couldn’t open that picture. Try a JPEG or PNG photo.');
+    throw new PhotoTextError('Couldn’t open that picture. Try another picture, or paste the recipe text instead.');
   }
   let w: TesseractWorker;
   try {

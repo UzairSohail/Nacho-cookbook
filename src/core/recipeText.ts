@@ -53,6 +53,9 @@ const storageHeading = (line: string) => {
 };
 
 /** A word that leaves a line unfinished, so the next line carries on from it: "...at 200°C till". */
+/** Arrow, plus and box glyphs a photo reader makes of a bullet, before the words. */
+const OCR_BULLET = /^(?:[»«›‹+▪■◦‣➤►▶*•·]\s*)*[»«›‹+▪■◦‣➤►▶]\s+/;
+
 const DANGLING_WORD = /\b(till|until|and|or|to|with|the|a|an|of|for|in|on|at|then|into|from|about)$/i;
 
 /**
@@ -535,6 +538,8 @@ export function parseRecipeText(text: string, sourceUrl = ''): ImportedRecipe {
     .map((l) => withoutEmoji(tidy(l)))
     // Bullets and markdown emphasis people paste from notes apps.
     .map((l) => l.replace(/^\*\*(.+)\*\*$/, '$1').replace(/^__(.+)__$/, '$1'))
+    // Bullets a photo reader misread ("» 1 cup onion", "+ 1 tsp cumin", "*» 2 eggs"): plain bullets.
+    .map((l) => l.replace(OCR_BULLET, '• '))
     .map((l) => (HASHTAG_LINE.test(l) ? '' : l.replace(TRAILING_HASHTAGS, '')));
   const joined = joinBrokenBullets(lines);
   /** The next line with words on it, for spotting a heading over a list. */
@@ -777,12 +782,26 @@ export function parseRecipeText(text: string, sourceUrl = ''): ImportedRecipe {
   }
 
   const instructions: ImportedStepGroup[] = [{ steps: [] }];
+  // Numbered steps: an unnumbered line after one is the rest of that step,
+  // which a photo or copy split over two lines or paragraphs.
+  const numbered = methodLines.filter((l) => NUMBERED_STEP.test(l)).length >= 2;
+  /** The group's steps so far were numbered, so an unnumbered line continues the last one. */
+  let continuing = false;
   for (const l of methodLines) {
     const h = subHeading(l, 'method');
-    if (h !== undefined) instructions.push({ heading: h || undefined, steps: [] });
-    else {
+    if (h !== undefined) {
+      instructions.push({ heading: h || undefined, steps: [] });
+      continuing = false;
+    } else {
       const step = dropEmoji(stripStepNumber(l.replace(/^[-•*·]\s*/, '')));
-      if (step) instructions[instructions.length - 1].steps.push(step);
+      if (!step) continue;
+      const steps = instructions[instructions.length - 1].steps;
+      const isNumbered = NUMBERED_STEP.test(l);
+      if (continuing && !isNumbered) steps[steps.length - 1] += ` ${step}`;
+      else {
+        steps.push(step);
+        continuing = numbered && isNumbered;
+      }
     }
   }
 
