@@ -2,7 +2,8 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View as RNView } from 'react-native';
 
-import { RecipePhoto } from '@/components/RecipePhoto';
+import { RecipePhoto, usePhotoUri } from '@/components/RecipePhoto';
+import { ShareRecipeSheet } from '@/components/ShareRecipeSheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Card, Icon, IconButton, Segmented, Tag, Text, TextInput, View, useTheme } from '@/components/Themed';
@@ -18,8 +19,10 @@ import {
   scaleIngredients,
   today,
   type MeasureView,
+  buildRecipeShare,
   type ScaledIngredient,
 } from '@/src/core';
+import { printablePhoto } from '@/src/share/recipeExport';
 import { useMeasureView } from '@/src/state/measureView';
 import { periodName, usePlanPeriod } from '@/src/state/planPeriod';
 import { recipeNeedsRepair, repairRecipe } from '@/src/state/recipeDraft';
@@ -45,6 +48,18 @@ export default function RecipeScreen() {
   const [haveUnit, setHaveUnit] = useState('');
   const [limitNote, setLimitNote] = useState<string | null>(null);
   const [noAmount, setNoAmount] = useState<number | null>(null);
+  const [sharing, setSharing] = useState(false);
+  // The cover photo for the PDF or printout, once it can be shown there.
+  const coverUri = usePhotoUri(recipe?.photoUrls?.[0]);
+  const [printPhoto, setPrintPhoto] = useState<string | undefined>();
+  useEffect(() => {
+    if (!sharing) return;
+    let live = true;
+    printablePhoto(coverUri).then((p) => live && setPrintPhoto(p));
+    return () => {
+      live = false;
+    };
+  }, [sharing, coverUri]);
 
   if (!recipe) {
     return (
@@ -128,6 +143,14 @@ export default function RecipeScreen() {
     setLimitNote(null);
   };
   const shownServings = Math.round(servings * 100) / 100;
+  const shareModel = sharing
+    ? buildRecipeShare(recipe, scaled, {
+        servings,
+        nameOf: (item) => catalog.get(item.ingredientId)?.name ?? item.ingredientId,
+        amountOf: (item) => amountFor(item as ScaledIngredient),
+        photoUrl: printPhoto,
+      })
+    : null;
 
   return (
     <View style={{ flex: 1 }}>
@@ -148,7 +171,10 @@ export default function RecipeScreen() {
               label="Back"
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             />
-            <IconButton icon="edit" tone="card" label="Edit recipe" onPress={editRecipe} />
+            <RNView style={styles.row}>
+              <IconButton icon="share" tone="card" label="Share recipe" onPress={() => setSharing(true)} />
+              <IconButton icon="edit" tone="card" label="Edit recipe" onPress={editRecipe} />
+            </RNView>
           </RNView>
         </RNView>
 
@@ -394,6 +420,14 @@ export default function RecipeScreen() {
           />
         )}
       </RNView>
+      {shareModel ? (
+        <ShareRecipeSheet
+          visible={sharing}
+          onClose={() => setSharing(false)}
+          share={shareModel}
+          measureLabel={measureView === 'cups' ? 'Cups' : 'Metric'}
+        />
+      ) : null}
     </View>
   );
 }
