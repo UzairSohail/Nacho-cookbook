@@ -99,6 +99,16 @@ describe('kitchenAmount: cups or metric view', () => {
     expect(view(1.25, 'tbsp', 'Baking powder', 'metric')).toBe('1 tbsp + 3/4 tsp');
   });
 
+  it('keeps tbsp and tsp as spoons in metric, up to a cup', () => {
+    expect(view(6, 'tbsp', 'Skim milk powder', 'metric')).toBe('6 tbsp');
+    expect(view(3, 'tbsp', 'Cocoa powder', 'metric')).toBe('3 tbsp');
+    expect(view(15, 'tbsp', 'Olive oil', 'metric')).toBe('15 tbsp');
+    expect(view(12, 'tsp', 'Sugar', 'metric')).toBe('4 tbsp');
+    // Scaled past a cup, a jug or scale is easier than counting spoons.
+    expect(view(20, 'tbsp', 'Milk', 'metric')).toBe('300 ml');
+    expect(view(20, 'tbsp', 'Plain flour', 'metric')).toBe('160 g');
+  });
+
   it('turns grams into cups when the density is known', () => {
     expect(view(125, 'g', 'Butter', 'cups')).toBe('1/2 cup');
     expect(view(300, 'ml', 'Milk', 'cups')).toBe('1 cup + 3 1/2 tbsp');

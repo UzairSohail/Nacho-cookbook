@@ -15,7 +15,8 @@
  *
  * The cook can also switch a recipe between cups and metric. Cups become
  * grams (or ml for liquids) and back when the ingredient's density is known
- * or can be guessed from its name; small amounts stay as spoons either way.
+ * or can be guessed from its name. Small amounts stay as spoons either way,
+ * and amounts written in spoons stay spoons up to a cup.
  */
 import { formatDecimal, formatFraction } from './fractions';
 import {
@@ -79,6 +80,9 @@ export function kitchenAmount(
       return { text: metricText(base, 'mass') };
     }
     if (!volume) return { text: metricText(base, 'mass') };
+    // Spoon amounts stay spoons (6 tbsp milk powder, not 90 ml) until they reach
+    // a cup, which only happens when a recipe is scaled well up.
+    if (isSpoonUnit(known) && base < cupMl - 0.5) return { text: spoonText(base, household) };
     if (base < cupMl / 4 - 0.5) return { text: spoonText(base, household) };
     if (density && !isLiquid(opts.name)) return { text: metricText(base * density, 'mass') };
     return { text: metricText(base, 'volume') };
