@@ -18,7 +18,7 @@ import {
   useTheme,
 } from '@/components/Themed';
 import { Fonts } from '@/constants/Colors';
-import { periodRange, plannedRecipes, today, type Recipe } from '@/src/core';
+import { formatMinutes, periodRange, plannedRecipes, today, type Recipe } from '@/src/core';
 import { usePlanPeriod } from '@/src/state/planPeriod';
 import { useCatalog, useStore } from '@/src/state/store';
 
@@ -251,7 +251,7 @@ function RecipeCard({ recipe, width }: { recipe: Recipe; width: number }) {
             {recipe.title}
           </Text>
           <Text variant="muted" style={{ fontSize: 13 }}>
-            {[minutes ? `${minutes} min` : '', `Serves ${recipe.servings}`].filter(Boolean).join(' · ')}
+            {[minutes ? formatMinutes(minutes) : '', `Serves ${recipe.servings}`].filter(Boolean).join(' · ')}
           </Text>
         </RNView>
     </Pressable>

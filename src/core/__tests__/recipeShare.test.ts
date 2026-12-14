@@ -47,6 +47,11 @@ describe('recipe sharing', () => {
     expect(text.startsWith('Butter <chicken>\n\nWeeknight curry.')).toBe(true);
   });
 
+  it('shows long times in hours and minutes', () => {
+    const text = recipeToText(share({ ...curry, prepMinutes: 20, cookMinutes: 100 }, 2));
+    expect(text).toContain('Prep 20 min · Cook 1 hr 40 min · Total 2 hr');
+  });
+
   it('follows the Metric / Cups choice', () => {
     expect(recipeToText(share(pancakes, 1, 'metric'))).toMatch(/- 250 ml Milk/);
     expect(recipeToText(share(pancakes, 1, 'cups'))).toMatch(/- 1 cup Milk/);
