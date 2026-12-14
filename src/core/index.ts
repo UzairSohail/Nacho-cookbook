@@ -13,3 +13,4 @@ export * from './kitchenAmount';
 export * from './pantry';
 export * from './cookMode';
 export * from './recipeShare';
+export * from './minutes';

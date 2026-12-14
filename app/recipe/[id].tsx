@@ -10,6 +10,7 @@ import { Button, Card, Icon, IconButton, Segmented, Tag, Text, TextInput, View, 
 import { Fonts } from '@/constants/Colors';
 import {
   formatFraction,
+  formatMinutes,
   kitchenAmount,
   limitingFactor,
   looksLikeStepHeading,
@@ -132,10 +133,12 @@ export default function RecipeScreen() {
 
   const range = periodRange(today(), period);
   const onPlan = plannedRecipes(state.plan, range).some((p) => p.recipeId === recipe.id);
+  // Narrow stat cards wrap "1 hr 30 min" as "1 hr / 30 min", never "1 hr 30 / min".
+  const time = (m: number) => formatMinutes(m).replace(/ (hr|min)/g, '\u00a0$1');
   const stats = [
-    recipe.prepMinutes ? ['Prep', `${recipe.prepMinutes} min`] : null,
-    recipe.cookMinutes ? ['Cook', `${recipe.cookMinutes} min`] : null,
-    recipe.prepMinutes && recipe.cookMinutes ? ['Total', `${recipe.prepMinutes + recipe.cookMinutes} min`] : null,
+    recipe.prepMinutes ? ['Prep', time(recipe.prepMinutes)] : null,
+    recipe.cookMinutes ? ['Cook', time(recipe.cookMinutes)] : null,
+    recipe.prepMinutes && recipe.cookMinutes ? ['Total', time(recipe.prepMinutes + recipe.cookMinutes)] : null,
     recipe.keepsForDays ? ['Keeps', `${recipe.keepsForDays} ${recipe.keepsForDays === 1 ? 'day' : 'days'}`] : null,
   ].filter((x): x is [string, string] => !!x).slice(0, 3);
   const setServings = (v: number) => {

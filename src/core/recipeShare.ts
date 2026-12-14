@@ -4,6 +4,7 @@
  * by the caller, so what's shared matches what's on screen: the same servings
  * and the same Metric / Cups choice.
  */
+import { formatMinutes } from './minutes';
 import { looksLikeStepHeading } from './ingredientLine';
 import type { Recipe, RecipeIngredient } from './types';
 
@@ -57,7 +58,7 @@ export function buildRecipeShare(
     }
   });
 
-  const minutes = (m: number) => `${m} min`;
+  const minutes = formatMinutes;
   const stats: Array<[string, string]> = [];
   if (recipe.prepMinutes) stats.push(['Prep', minutes(recipe.prepMinutes)]);
   if (recipe.cookMinutes) stats.push(['Cook', minutes(recipe.cookMinutes)]);
