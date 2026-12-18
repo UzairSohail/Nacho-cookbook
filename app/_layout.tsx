@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import 'react-native-reanimated';
 
 import { UpdatePrompt } from '@/components/UpdatePrompt';
@@ -36,11 +37,13 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <AuthProvider>
-      <StoreProvider>
-        <RootLayoutNav />
-      </StoreProvider>
-    </AuthProvider>
+    <KeyboardProvider>
+      <AuthProvider>
+        <StoreProvider>
+          <RootLayoutNav />
+        </StoreProvider>
+      </AuthProvider>
+    </KeyboardProvider>
   );
 }
 

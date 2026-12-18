@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, useWindowDimensions, Pressable, ScrollView, StyleSheet, View as RNView } from 'react-native';
+import { ActivityIndicator, Platform, useWindowDimensions, Pressable, StyleSheet, View as RNView } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { PhotoField } from '@/components/PhotoField';
 import { Button, Card, Chip, IconButton, Segmented, Text, TextInput, View, useTheme } from '@/components/Themed';
@@ -150,7 +151,7 @@ export default function EditRecipeScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <>
       <Stack.Screen
         options={{
           title: existing ? 'Edit recipe' : fromImport ? (fromPhoto ? 'Check photo recipe' : pasted ? 'Check pasted recipe' : 'Check imported recipe') : 'New recipe',
@@ -162,9 +163,11 @@ export default function EditRecipeScreen() {
           ),
         }}
       />
-      <ScrollView
+      {/* Lifts the field being typed in above the on-screen keyboard and settles back when it closes. */}
+      <KeyboardAwareScrollView
         style={{ backgroundColor: c.background }}
         contentContainerStyle={styles.content}
+        bottomOffset={24}
         keyboardShouldPersistTaps="handled">
         {fromImport ? (
           <Card tone="accent" style={styles.gap}>
@@ -362,8 +365,8 @@ export default function EditRecipeScreen() {
             )}
           </Card>
         ) : null}
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+    </>
   );
 }
 
